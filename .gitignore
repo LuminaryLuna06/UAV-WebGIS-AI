@@ -1,0 +1,87 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+
+# PyTorch / AI Model weights (downloaded automatically)
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Heavy Geospatial and UAV dataset files (> 100MB / raw datasets)
+*.tif
+*.tiff
+*.TIF
+*.TIFF
+*.tfw
+*.dxf
+*.zip
+*.tar.gz
+*.tar
+data/
+datasets/
+Aerial234/
+odm_data_copr/
+brighton/
+drone_dataset_*/
+odm_orthophoto/
+odm_georeferencing/
+odm_dem/
+odm_report/
+odm_texturing/
+opensfm/
+
+# Allow sample output files in sample_outputs
+!sample_outputs/
+!sample_outputs/*.geojson
+!sample_outputs/*.html
+
+# Operating System & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs and runtime outputs
+*.log
+runs/
