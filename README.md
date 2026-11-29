@@ -114,7 +114,8 @@ UAV-WebGIS-AI/
 ├── notebooks/
 │   └── TH_WebODM_TiTiler_YOLO_WebMap.ipynb  # Notebook thực hành chi tiết từng bước
 ├── docs/
-│   └── architecture.md             # Báo cáo kiến trúc và phân tích chuyên sâu
+│   ├── architecture.md             # Báo cáo kiến trúc và phân tích chuyên sâu
+│   └── project_knowledge_summary.md # Cẩm nang tổng hợp kiến thức & từ khóa phục vụ báo cáo
 ├── sample_outputs/
 │   ├── detections.geojson          # Kết quả GeoJSON mẫu đã phát hiện
 │   └── webmap.html                 # Bản đồ Webmap Leaflet JS demo

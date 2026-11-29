@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UAV-WebGIS-AI · Kiến trúc hệ thống</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:       #f6fafe;
+      --color-paper-2:     #eaf5fc;
+      --color-ink:         #1e242b;
+      --color-muted:       #4b5866;
+      --color-soft:        #546270;
+      --color-accent:      #0369a1;
+      --color-accent-tint: rgba(56, 189, 248, 0.14);
+      --color-link:        #1d4ed8;
+      --font-sans:         'Geist', system-ui, sans-serif;
+      --font-serif:        'Instrument Serif', serif;
+      --font-mono:         'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · UAV-WebGIS-AI</p>
+    <h1>Kiến trúc hệ thống UAV-WebGIS-AI</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="uav-arch-title uav-arch-desc">
+        <title id="uav-arch-title">Kiến trúc hệ thống UAV-WebGIS-AI</title>
+        <desc id="uav-arch-desc">Sơ đồ kiến trúc 5 giai đoạn từ ảnh UAV và GCP qua OpenDroneMap, chuẩn COG, máy chủ TiTiler và YOLOv8 Georeferencing đến bản đồ WebGIS Leaflet.</desc>
+        <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(30,36,43,0.09)"/>
+          </pattern>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4b5866"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#0369a1"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/>
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#f6fafe"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+
+        <!-- Zones (drawn before arrows and nodes) -->
+        <!-- Zone 1: Pre-process -->
+        <rect x="40" y="48" width="168" height="408" rx="8"
+              fill="rgba(30,36,43,0.02)" stroke="rgba(30,36,43,0.12)" stroke-width="0.8"/>
+        <rect x="76" y="52" width="96" height="12" rx="2" fill="#f6fafe"/>
+        <text x="124" y="61" fill="#546270" font-size="7" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.14em">PRE-PROCESS</text>
+
+        <!-- Zone 2: Serving & GeoAI -->
+        <rect x="272" y="48" width="424" height="408" rx="8"
+              fill="rgba(56,189,248,0.04)" stroke="rgba(3,105,161,0.18)" stroke-width="0.8"/>
+        <rect x="416" y="52" width="136" height="12" rx="2" fill="#f6fafe"/>
+        <text x="484" y="61" fill="#546270" font-size="7" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.14em">COG · SERVE · GEOAI</text>
+
+        <!-- Zone 3: Output & Client -->
+        <rect x="752" y="48" width="168" height="408" rx="8"
+              fill="rgba(30,36,43,0.02)" stroke="rgba(30,36,43,0.12)" stroke-width="0.8"/>
+        <rect x="788" y="52" width="96" height="12" rx="2" fill="#f6fafe"/>
+        <text x="836" y="61" fill="#546270" font-size="7" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.14em">WEBGIS CLIENT</text>
+
+        <!-- Connectors (drawn before nodes) -->
+        <!-- 1. UAV + GCP (bottom 124,148) -> ODM Runner (top 124,224) -->
+        <line x1="124" y1="148" x2="124" y2="224" stroke="#4b5866" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- 2. ODM Runner (bottom 124,288) -> COG Converter (top 124,364) -->
+        <line x1="124" y1="288" x2="124" y2="364" stroke="#4b5866" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- 3. COG Converter (right 196,396) -> Orthophoto COG (left 284,256) -->
+        <path d="M 196,396 H 232 Q 240,396 240,388 V 264 Q 240,256 248,256 H 284"
+              fill="none" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- 4. Orthophoto COG (right 428,244) -> TiTiler Server (left 540,160) -->
+        <path d="M 428,244 H 476 Q 484,244 484,236 V 168 Q 484,160 492,160 H 540"
+              fill="none" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <!-- 5. Orthophoto COG (right 428,268) -> YOLO + Georef (left 540,352) -->
+        <path d="M 428,268 H 476 Q 484,268 484,276 V 344 Q 484,352 492,352 H 540"
+              fill="none" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- 6. TiTiler Server (right 684,160) -> WebGIS Map (left 764,160) -->
+        <line x1="684" y1="160" x2="764" y2="160" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <!-- 7. YOLO + Georef (right 684,352) -> GeoJSON Store (left 764,352) -->
+        <line x1="684" y1="352" x2="764" y2="352" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- 8. GeoJSON Store (top 836,320) -> WebGIS Map (bottom 836,192) -->
+        <line x1="836" y1="320" x2="836" y2="192" stroke="#4b5866" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels (opaque paper mask + 6-10px gap from stroke) -->
+        <rect x="132" y="180" width="64" height="12" rx="2" fill="#f6fafe"/>
+        <text x="164" y="189" fill="#546270" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">EXIF + GCP</text>
+
+        <rect x="132" y="320" width="52" height="12" rx="2" fill="#f6fafe"/>
+        <text x="158" y="329" fill="#546270" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">GEOTIFF</text>
+
+        <rect x="204" y="320" width="28" height="12" rx="2" fill="#f6fafe"/>
+        <text x="218" y="329" fill="#0369a1" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">COG</text>
+
+        <rect x="444" y="180" width="32" height="12" rx="2" fill="#f6fafe"/>
+        <text x="460" y="189" fill="#1d4ed8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">HTTP</text>
+
+        <rect x="436" y="312" width="40" height="12" rx="2" fill="#f6fafe"/>
+        <text x="456" y="321" fill="#0369a1" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">640PX</text>
+
+        <rect x="700" y="140" width="48" height="12" rx="2" fill="#f6fafe"/>
+        <text x="724" y="149" fill="#1d4ed8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">XYZ PNG</text>
+
+        <rect x="704" y="332" width="40" height="12" rx="2" fill="#f6fafe"/>
+        <text x="724" y="341" fill="#0369a1" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">WGS84</text>
+
+        <rect x="844" y="250" width="48" height="12" rx="2" fill="#f6fafe"/>
+        <text x="868" y="259" fill="#546270" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">OVERLAY</text>
+
+        <!-- Nodes (drawn after arrows) -->
+        <!-- Node 1: UAV + GCP (input) -->
+        <rect x="52" y="84" width="144" height="64" rx="6" fill="#f6fafe"/>
+        <rect x="52" y="84" width="144" height="64" rx="6" fill="rgba(75,88,102,0.08)" stroke="#546270" stroke-width="1"/>
+        <rect x="60" y="92" width="36" height="12" rx="2" fill="transparent" stroke="rgba(84,98,112,0.45)" stroke-width="0.8"/>
+        <text x="78" y="101" fill="#546270" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
+        <text x="124" y="120" fill="#1e242b" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">UAV + GCP</text>
+        <text x="124" y="136" fill="#4b5866" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">JPG · gcp_list.txt</text>
+
+        <!-- Node 2: ODM Runner (backend) -->
+        <rect x="52" y="224" width="144" height="64" rx="6" fill="#f6fafe"/>
+        <rect x="52" y="224" width="144" height="64" rx="6" fill="#ffffff" stroke="#1e242b" stroke-width="1"/>
+        <rect x="60" y="232" width="36" height="12" rx="2" fill="transparent" stroke="rgba(30,36,43,0.40)" stroke-width="0.8"/>
+        <text x="78" y="241" fill="#1e242b" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STEP1</text>
+        <text x="124" y="260" fill="#1e242b" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">ODM Runner</text>
+        <text x="124" y="276" fill="#4b5866" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">odm_runner.py · SfM</text>
+
+        <!-- Node 3: COG Converter (backend) -->
+        <rect x="52" y="364" width="144" height="64" rx="6" fill="#f6fafe"/>
+        <rect x="52" y="364" width="144" height="64" rx="6" fill="#ffffff" stroke="#1e242b" stroke-width="1"/>
+        <rect x="60" y="372" width="36" height="12" rx="2" fill="transparent" stroke="rgba(30,36,43,0.40)" stroke-width="0.8"/>
+        <text x="78" y="381" fill="#1e242b" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STEP2</text>
+        <text x="124" y="400" fill="#1e242b" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">COG Converter</text>
+        <text x="124" y="416" fill="#4b5866" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">converter.py · GDAL</text>
+
+        <!-- Node 4: Orthophoto COG (focal 1) -->
+        <rect x="284" y="224" width="144" height="64" rx="6" fill="#f6fafe"/>
+        <rect x="284" y="224" width="144" height="64" rx="6" fill="rgba(56,189,248,0.14)" stroke="#0369a1" stroke-width="1.2"/>
+        <rect x="292" y="232" width="32" height="12" rx="2" fill="transparent" stroke="rgba(3,105,161,0.50)" stroke-width="0.8"/>
+        <text x="308" y="241" fill="#0369a1" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">COG</text>
+        <text x="420" y="284" fill="rgba(3,105,161,0.12)" font-size="32" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="end">01</text>
+        <text x="356" y="260" fill="#1e242b" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Orthophoto COG</text>
+        <text x="356" y="276" fill="#4b5866" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">256x256 · Overviews</text>
+
+        <!-- Node 5: TiTiler Server (backend) -->
+        <rect x="540" y="128" width="144" height="64" rx="6" fill="#f6fafe"/>
+        <rect x="540" y="128" width="144" height="64" rx="6" fill="#ffffff" stroke="#1e242b" stroke-width="1"/>
+        <rect x="548" y="136" width="36" height="12" rx="2" fill="transparent" stroke="rgba(30,36,43,0.40)" stroke-width="0.8"/>
+        <text x="566" y="145" fill="#1e242b" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STEP3</text>
+        <text x="612" y="164" fill="#1e242b" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">TiTiler Server</text>
+        <text x="612" y="180" fill="#4b5866" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">FastAPI · :8000</text>
+
+        <!-- Node 6: YOLO + Georef (focal 2) -->
+        <rect x="540" y="320" width="144" height="64" rx="6" fill="#f6fafe"/>
+        <rect x="540" y="320" width="144" height="64" rx="6" fill="rgba(56,189,248,0.14)" stroke="#0369a1" stroke-width="1.2"/>
+        <rect x="548" y="328" width="36" height="12" rx="2" fill="transparent" stroke="rgba(3,105,161,0.50)" stroke-width="0.8"/>
+        <text x="566" y="337" fill="#0369a1" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STEP4</text>
+        <text x="676" y="380" fill="rgba(3,105,161,0.12)" font-size="32" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="end">02</text>
+        <text x="612" y="356" fill="#1e242b" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">YOLO + Georef</text>
+        <text x="612" y="372" fill="#4b5866" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">detector · pyproj</text>
+
+        <!-- Node 7: WebGIS Map (external/client) -->
+        <rect x="764" y="128" width="144" height="64" rx="6" fill="#f6fafe"/>
+        <rect x="764" y="128" width="144" height="64" rx="6" fill="#ffffff" stroke="#1e242b" stroke-width="1"/>
+        <rect x="772" y="136" width="36" height="12" rx="2" fill="transparent" stroke="rgba(30,36,43,0.40)" stroke-width="0.8"/>
+        <text x="790" y="145" fill="#1e242b" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STEP5</text>
+        <text x="836" y="164" fill="#1e242b" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">WebGIS Map</text>
+        <text x="836" y="180" fill="#4b5866" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Leaflet · Folium</text>
+
+        <!-- Node 8: GeoJSON Store (store) -->
+        <rect x="764" y="320" width="144" height="64" rx="6" fill="#f6fafe"/>
+        <rect x="764" y="320" width="144" height="64" rx="6" fill="rgba(30,36,43,0.04)" stroke="#4b5866" stroke-width="1"/>
+        <rect x="772" y="328" width="36" height="12" rx="2" fill="transparent" stroke="rgba(75,88,102,0.50)" stroke-width="0.8"/>
+        <text x="790" y="337" fill="#4b5866" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+        <text x="836" y="356" fill="#1e242b" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">GeoJSON Store</text>
+        <text x="836" y="372" fill="#4b5866" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">detections.geojson</text>
+
+        <!-- Annotation callout (editorial italic, max 2) -->
+        <text x="356" y="316" fill="#546270" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="middle">Hub: Tile &amp; GeoAI</text>
+        <text x="836" y="112" fill="#546270" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="middle">3 lớp bản đồ số</text>
+
+        <!-- Legend strip (bottom) -->
+        <line x1="40" y1="496" x2="920" y2="496" stroke="rgba(30,36,43,0.12)" stroke-width="0.8"/>
+        <text x="40" y="516" fill="#4b5866" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="40" y="536" width="14" height="10" rx="2" fill="rgba(56,189,248,0.14)" stroke="#0369a1" stroke-width="1"/>
+        <text x="60" y="544" fill="#4b5866" font-size="8.5" font-family="'Geist', sans-serif">Focal (COG / GeoAI)</text>
+
+        <rect x="196" y="536" width="14" height="10" rx="2" fill="#ffffff" stroke="#1e242b" stroke-width="1"/>
+        <text x="216" y="544" fill="#4b5866" font-size="8.5" font-family="'Geist', sans-serif">Processing module</text>
+
+        <rect x="344" y="536" width="14" height="10" rx="2" fill="rgba(30,36,43,0.04)" stroke="#4b5866" stroke-width="1"/>
+        <text x="364" y="544" fill="#4b5866" font-size="8.5" font-family="'Geist', sans-serif">Data store</text>
+
+        <rect x="456" y="536" width="14" height="10" rx="2" fill="rgba(75,88,102,0.08)" stroke="#546270" stroke-width="1"/>
+        <text x="476" y="544" fill="#4b5866" font-size="8.5" font-family="'Geist', sans-serif">Raw input</text>
+
+        <line x1="564" y1="541" x2="592" y2="541" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="600" y="544" fill="#4b5866" font-size="8.5" font-family="'Geist', sans-serif">Primary data path</text>
+
+        <line x1="720" y1="541" x2="748" y2="541" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="756" y="544" fill="#4b5866" font-size="8.5" font-family="'Geist', sans-serif">HTTP tile stream</text>
+
+        <line x1="868" y1="541" x2="896" y2="541" stroke="#4b5866" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="904" y="544" fill="#4b5866" font-size="8.5" font-family="'Geist', sans-serif">Local I/O</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
