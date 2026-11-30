@@ -73,17 +73,23 @@ class YOLOSlidingDetector:
 
     def __init__(
         self,
-        model_path: str = "yolov8n.pt",
+        model_path: str = "weights/visdrone_yolo26s.pt",
         conf_thresh: float = 0.25,
         iou_thresh: float = 0.45,
         device: Optional[str] = None,
     ):
-        self.model_path = model_path
+        resolved_path = Path(model_path)
+        if not resolved_path.exists():
+            repo_candidate = Path(__file__).resolve().parents[2] / model_path
+            if repo_candidate.exists():
+                resolved_path = repo_candidate
+
+        self.model_path = str(resolved_path) if resolved_path.exists() else model_path
         self.conf_thresh = conf_thresh
         self.iou_thresh = iou_thresh
         self.device = device
-        print(f"🧠 Đang nạp mô hình YOLO từ: {model_path}...")
-        self.model = YOLO(model_path)
+        print(f"🧠 Đang nạp mô hình YOLO từ: {self.model_path}...")
+        self.model = YOLO(self.model_path)
 
     def detect(
         self,
