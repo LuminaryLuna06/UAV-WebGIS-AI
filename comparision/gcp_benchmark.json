@@ -1,0 +1,396 @@
+{
+  "dataset": "sheffield_cross_mini (36 DJI FC300S 4000x3000 images, GPS EXIF)",
+  "gcp_file": "datasets/sheffield_cross_mini_with_gcp/gcp_list.txt (5 unique UTM 17N GCPs, 25 pixel observations, Z=3.0m)",
+  "convention": "All deltas are (with_gcp - no_gcp). +dE = East, +dN = North.",
+  "odm_flags_shared": "--end-with odm_orthophoto --fast-orthophoto --orthophoto-resolution 5 --max-concurrency 4 --cog",
+  "no_gcp": {
+    "run": {
+      "runtime_s": 170.68,
+      "exit_code": 0
+    },
+    "raster": {
+      "path": "datasets/sheffield_cross_mini_no_gcp/odm_orthophoto/odm_orthophoto.tif",
+      "file_size_mb": 23.9,
+      "crs": "EPSG:32617",
+      "width": 3756,
+      "height": 3047,
+      "band_count": 4,
+      "dtype": "uint8",
+      "gsd_x_cm": 5.0,
+      "gsd_y_cm": 4.999,
+      "bounds_utm": {
+        "left": 333089.169,
+        "bottom": 3102861.853,
+        "right": 333276.968,
+        "top": 3103014.186
+      },
+      "center_utm": {
+        "easting": 333183.069,
+        "northing": 3102938.019
+      },
+      "extent_m": {
+        "width_m": 187.799,
+        "height_m": 152.333
+      },
+      "bounds_wgs84": {
+        "west": -82.6981035,
+        "south": 28.0405914,
+        "east": -82.6961721,
+        "north": 28.0419896
+      }
+    },
+    "stats": {
+      "source": "opensfm/stats/stats.json",
+      "benchmark_stages_s": {
+        "dataset": 0.235,
+        "split": 0.0,
+        "merge": 0.0,
+        "opensfm": 130.215,
+        "odm_filterpoints": 0.08,
+        "odm_meshing": 1.747,
+        "mvs_texturing": 32.246,
+        "odm_georeferencing": 0.33,
+        "odm_dem": 0.001,
+        "odm_orthophoto": 3.687
+      },
+      "processing_statistics": {
+        "steps_times": {
+          "Feature Extraction": 47.132220018000226,
+          "Features Matching": 13.985875393000242,
+          "Tracks Merging": 2.544005892000314,
+          "Reconstruction": 25.960245797000425,
+          "Total Time": 89.6223471000012
+        },
+        "date": "29/12/2026 at 15:16:08",
+        "start_date": "29/04/2018 at 12:07:52",
+        "end_date": "29/04/2018 at 12:27:53",
+        "area": 2799.8770922986464
+      },
+      "features_statistics": {
+        "detected_features": {
+          "min": 8750,
+          "max": 9804,
+          "mean": 9355,
+          "median": 9387
+        },
+        "reconstructed_features": {
+          "min": 3428,
+          "max": 6067,
+          "mean": 5016,
+          "median": 5124
+        }
+      },
+      "reconstruction_statistics": {
+        "components": 1,
+        "has_gps": true,
+        "has_gcp": false,
+        "initial_points_count": 38465,
+        "initial_shots_count": 36,
+        "reconstructed_points_count": 37917,
+        "reconstructed_shots_count": 36,
+        "observations_count": 180591,
+        "average_track_length": 4.76279768969064,
+        "average_track_length_over_two": 6.736492290997875,
+        "reprojection_error_normalized": 0.15924687026549533,
+        "reprojection_error_pixels": 0.9959267360757055,
+        "reprojection_error_angular": 0.00034694240274366577
+      },
+      "gps_errors": {
+        "mean": {
+          "x": 0.0010676242777823296,
+          "y": 7.610730951037839e-06,
+          "z": 0.000321166400523006
+        },
+        "std": {
+          "x": 0.2701292344005167,
+          "y": 0.4985689878343993,
+          "z": 0.2204865332186291
+        },
+        "error": {
+          "x": 0.2701313441631826,
+          "y": 0.4985689878924888,
+          "z": 0.22048676712815773
+        },
+        "average_error": 0.5902237903624026,
+        "ce90": 0.7261365222733127,
+        "le90": 0.3237450874219663
+      },
+      "gcp_errors": {},
+      "3d_errors": {
+        "mean": {
+          "x": 0.08228951907055095,
+          "y": 0.0801243482537323,
+          "z": 0.14764437345794076
+        },
+        "std": {
+          "x": 0.24460098365932176,
+          "y": 0.18336510019946903,
+          "z": 0.295988022726673
+        },
+        "error": {
+          "x": 0.2580720948804235,
+          "y": 0.20010664945035367,
+          "z": 0.3307684546800576
+        },
+        "average_error": 0.2102194789427264,
+        "ce90": 0.25941074673524656,
+        "le90": 0.3200117323042768
+      },
+      "gps_rmse_summary_m": {
+        "x": 0.27,
+        "y": 0.499,
+        "xy": 0.567,
+        "z": 0.22,
+        "xyz_3d": 0.608
+      }
+    }
+  },
+  "with_gcp": {
+    "run": {
+      "runtime_s": 202.9,
+      "exit_code": 0
+    },
+    "raster": {
+      "path": "datasets/sheffield_cross_mini_with_gcp/odm_orthophoto/odm_orthophoto.tif",
+      "file_size_mb": 23.77,
+      "crs": "EPSG:32617",
+      "width": 3749,
+      "height": 3095,
+      "band_count": 4,
+      "dtype": "uint8",
+      "gsd_x_cm": 4.999,
+      "gsd_y_cm": 5.0,
+      "bounds_utm": {
+        "left": 333092.026,
+        "bottom": 3102860.001,
+        "right": 333279.454,
+        "top": 3103014.737
+      },
+      "center_utm": {
+        "easting": 333185.74,
+        "northing": 3102937.369
+      },
+      "extent_m": {
+        "width_m": 187.428,
+        "height_m": 154.736
+      },
+      "bounds_wgs84": {
+        "west": -82.6980746,
+        "south": 28.0405751,
+        "east": -82.6961465,
+        "north": 28.0419949
+      }
+    },
+    "stats": {
+      "source": "opensfm/stats/stats.json",
+      "benchmark_stages_s": {
+        "dataset": 0.267,
+        "split": 0.0,
+        "merge": 0.0,
+        "opensfm": 165.536,
+        "odm_filterpoints": 0.077,
+        "odm_meshing": 1.911,
+        "mvs_texturing": 29.21,
+        "odm_georeferencing": 0.465,
+        "odm_dem": 0.001,
+        "odm_orthophoto": 3.236
+      },
+      "processing_statistics": {
+        "steps_times": {
+          "Feature Extraction": 48.515390638999634,
+          "Features Matching": 15.324246674000278,
+          "Tracks Merging": 2.409418082999764,
+          "Reconstruction": 58.29018358400026,
+          "Total Time": 124.53923897999994
+        },
+        "date": "29/12/2026 at 15:19:38",
+        "start_date": "29/04/2018 at 12:07:52",
+        "end_date": "29/04/2018 at 12:27:53",
+        "area": 2722.0588992888975
+      },
+      "features_statistics": {
+        "detected_features": {
+          "min": 8750,
+          "max": 9804,
+          "mean": 9355,
+          "median": 9387
+        },
+        "reconstructed_features": {
+          "min": 3422,
+          "max": 6106,
+          "mean": 5023,
+          "median": 5158
+        }
+      },
+      "reconstruction_statistics": {
+        "components": 1,
+        "has_gps": true,
+        "has_gcp": true,
+        "initial_points_count": 38433,
+        "initial_shots_count": 36,
+        "reconstructed_points_count": 37864,
+        "reconstructed_shots_count": 36,
+        "observations_count": 180846,
+        "average_track_length": 4.776199028100571,
+        "average_track_length_over_two": 6.750237245243798,
+        "reprojection_error_normalized": 0.16080265321828577,
+        "reprojection_error_pixels": 1.002606056167492,
+        "reprojection_error_angular": 0.0003489705739222085
+      },
+      "gps_errors": {
+        "mean": {
+          "x": 1.727977131508595,
+          "y": 0.28909108374035486,
+          "z": 70.66787177185773
+        },
+        "std": {
+          "x": 0.47046806817871795,
+          "y": 0.5107664556743159,
+          "z": 0.32557054536828134
+        },
+        "error": {
+          "x": 1.7908783236703958,
+          "y": 0.5869037629290476,
+          "z": 70.66862172806074
+        },
+        "average_error": 70.69296565544724,
+        "ce90": 2.4266021976695926,
+        "le90": 71.07652952081611
+      },
+      "gcp_errors": {
+        "mean": {
+          "x": 0.091670262491056,
+          "y": 0.07553790601446053,
+          "z": 0.046468642690342676
+        },
+        "std": {
+          "x": 0.4394237638712747,
+          "y": 0.13638891766525665,
+          "z": 0.08996055526531442
+        },
+        "error": {
+          "x": 0.4488838171286384,
+          "y": 0.15590994871062475,
+          "z": 0.10125332714102006
+        },
+        "average_error": 0.32170434002013604,
+        "ce90": 0.9694592761914074,
+        "le90": 0.17465189165159245
+      },
+      "3d_errors": {
+        "mean": {
+          "x": 0.081683947891051,
+          "y": 0.0823636792900433,
+          "z": 0.1537986623189164
+        },
+        "std": {
+          "x": 0.2547809572312724,
+          "y": 0.16800167038401853,
+          "z": 0.3122498598521231
+        },
+        "error": {
+          "x": 0.26755486074962515,
+          "y": 0.18710514936263392,
+          "z": 0.34807183670725
+        },
+        "average_error": 0.216456805463182,
+        "ce90": 0.26794134379322865,
+        "le90": 0.3291949326422068
+      },
+      "gcp_rmse_summary_m": {
+        "x": 0.449,
+        "y": 0.156,
+        "xy": 0.475,
+        "z": 0.101,
+        "xyz_3d": 0.486
+      },
+      "gps_rmse_summary_m": {
+        "x": 1.791,
+        "y": 0.587,
+        "xy": 1.885,
+        "z": 70.669,
+        "xyz_3d": 70.694
+      }
+    }
+  },
+  "spatial_offset": {
+    "bounds_center_diff": {
+      "dE_m": 2.671,
+      "dN_m": -0.65,
+      "horizontal_shift_m": 2.749
+    },
+    "image_registration": {
+      "common_grid_res_m": 0.25,
+      "common_grid_size_px": [
+        740,
+        609
+      ],
+      "valid_overlap_pct": 80.3,
+      "phase_correlation": {
+        "dx_px": 0.927,
+        "dy_px": 0.054,
+        "dE_m": 0.232,
+        "dN_m": -0.013,
+        "horizontal_shift_m": 0.232,
+        "response": 0.2504
+      },
+      "orb_ransac": {
+        "matches_total": 2125,
+        "inliers": 1630,
+        "inlier_ratio_pct": 76.7,
+        "mean_dE_m": 0.702,
+        "mean_dN_m": 0.359,
+        "median_dE_m": 0.72,
+        "median_dN_m": 0.432,
+        "std_dE_m": 0.75,
+        "std_dN_m": 0.616,
+        "mean_horizontal_shift_m": 1.107,
+        "median_horizontal_shift_m": 1.118,
+        "min_horizontal_shift_m": 0.0,
+        "max_horizontal_shift_m": 2.804,
+        "rotation_deg": -0.276,
+        "scale_factor": 0.98259,
+        "rmse_residual_m": 0.374
+      },
+      "sift_ransac": {
+        "matches_total": 1484,
+        "inliers": 1113,
+        "inlier_ratio_pct": 75.0,
+        "mean_dE_m": 1.195,
+        "mean_dN_m": 0.225,
+        "median_dE_m": 1.15,
+        "median_dN_m": 0.314,
+        "std_dE_m": 0.841,
+        "std_dN_m": 0.524,
+        "mean_horizontal_shift_m": 1.423,
+        "median_horizontal_shift_m": 1.388,
+        "min_horizontal_shift_m": 0.111,
+        "max_horizontal_shift_m": 2.628,
+        "rotation_deg": -0.185,
+        "scale_factor": 0.98432,
+        "rmse_residual_m": 0.201
+      }
+    },
+    "vehicle_detection_shift": {
+      "model": "weights/dronevehicle_yolo11x_obb.pt",
+      "device": "mps",
+      "no_gcp_detections": 27,
+      "with_gcp_detections": 23,
+      "match_radius_m": 15.0,
+      "matched_pairs": 22,
+      "mean_dE_m": 0.984,
+      "mean_dN_m": 1.395,
+      "median_dE_m": 1.02,
+      "median_dN_m": 0.641,
+      "mean_horizontal_shift_m": 2.355,
+      "median_horizontal_shift_m": 1.353,
+      "min_horizontal_shift_m": 0.201,
+      "max_horizontal_shift_m": 13.891
+    }
+  },
+  "exif_altitude_check_m": {
+    "mean": -6.16,
+    "min": -6.89,
+    "max": -5.38
+  }
+}
