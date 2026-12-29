@@ -1,6 +1,6 @@
-# 🛰️ SƠ ĐỒ & BÁO CÁO LUỒNG HOẠT ĐỘNG TOÀN DIỆN CỦA NOTEBOOK
-## Dự án: Xử lý ảnh viễn thám & WebGIS (WebODM ➔ GDAL/COG ➔ TiTiler ➔ YOLO ➔ Leaflet JS)
-**File thực thi chính:** [`TH_WebODM_TiTiler_YOLO_WebMap.ipynb`](file:///mnt/external_ssd/XuLyAnh/TH_WebODM_TiTiler_YOLO_WebMap.ipynb)
+# 🛰️ SƠ ĐỒ & BÁO CÁO KIẾN TRÚC LUỒNG HOẠT ĐỘNG TOÀN DIỆN
+## Dự án: UAV-WebGIS-AI (WebODM ➔ COG ➔ TiTiler ➔ YOLO OBB/HBB ➔ Leaflet JS)
+**Điểm thực thi chính:** Modular CLI [`main.py`](../main.py) / [`src/pipeline.py`](../src/pipeline.py) và Notebook [`TH_WebODM_TiTiler_YOLO_WebMap.ipynb`](../notebooks/TH_WebODM_TiTiler_YOLO_WebMap.ipynb)
 
 ---
 
@@ -25,10 +25,10 @@ flowchart TD
     end
 
     %% Khối chuẩn hóa COG
-    subgraph S2["Giai đoạn 2: Tối ưu hóa COG & Metadata (GDAL / Rasterio)"]
+    subgraph S2["Giai đoạn 2: Tối ưu hóa COG & Metadata (rio-cogeo / GDAL / Rasterio)"]
         C1["Đọc CRS, Transform, Bounds bằng rasterio"]
-        C2["Chuyển đổi sang COG qua Docker ODM (gdal_translate)"]
-        C3["Tạo cấu trúc Tiling 256x256 & Kim tự tháp Overviews"]
+        C2["Chuyển đổi sang COG: rio-cogeo (ưu tiên) / gdal_translate / Docker ODM"]
+        C3["Tạo cấu trúc Tiling 256x256 / 512x512 & Kim tự tháp Overviews"]
         C4[("File odm_orthophoto_cog.tif")]
         C1 --> C2 --> C3 --> C4
     end
@@ -43,13 +43,13 @@ flowchart TD
     end
 
     %% Khối AI & Chuyển đổi tọa độ
-    subgraph S4["Giai đoạn 4: Nhận diện & Không gian hóa (YOLOv8 + Pyproj)"]
-        E1["Cắt ô trượt Sliding Window (640x640, stride 500)"]
-        E2["Inference bằng mô hình YOLOv8 (yolov8n.pt)"]
-        E3["Lấy Bounding Box Pixel cục bộ (bx, by)"]
-        E4["Biến đổi Affine: Pixel cục bộ -> Pixel toàn ảnh -> UTM"]
+    subgraph S4["Giai đoạn 4: Nhận diện & Không gian hóa (YOLO OBB/HBB + Shapely + Pyproj)"]
+        E1["Cắt ô trượt Sliding Window (1024x1024, stride 800, imgsz 640)"]
+        E2["Inference OBB/HBB (dronevehicle_yolo11x_obb.pt mặc định)"]
+        E3["Rotated Polygon NMS (nms_rotated_detections, Shapely IoU)"]
+        E4["Biến đổi Affine 4 góc OBB/HBB & tính góc hướng trục (angle_deg): Pixel -> UTM"]
         E5["Chuyển đổi hệ tọa độ: UTM -> WGS84 Lat/Lon (EPSG:4326)"]
-        E6[("File detections.geojson")]
+        E6[("detections.geojson (is_obb, angle_deg, obb_corners_pixel)")]
         E1 --> E2 --> E3 --> E4 --> E5 --> E6
     end
 
@@ -57,7 +57,7 @@ flowchart TD
     subgraph S5["Giai đoạn 5: Trực quan hóa WebGIS (Leaflet JS / Folium)"]
         F1["Lớp nền Base: OpenStreetMap (OSM)"]
         F2["Lớp Raster: Ảnh trực giao UAV từ TiTiler / Base64"]
-        F3["Lớp Vector: Bounding Boxes từ detections.geojson"]
+        F3["Lớp Vector: Đa giác OBB/HBB & góc hướng trục từ detections.geojson"]
         F4["Webmap tương tác: Zoom sâu, Popup thông tin, Layer Control"]
         F1 --> F4
         F2 --> F4
@@ -83,44 +83,45 @@ Sơ đồ thể hiện luồng dữ liệu theo trục thời gian giữa ngư�
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as Người dùng (Jupyter)
-    participant Notebook as Jupyter Kernel (Python)
+    actor User as Người dùng (CLI / Notebook)
+    participant Pipeline as UAVPipeline / Kernel (Python)
     participant ODM as OpenDroneMap (Docker)
     participant TiTiler as TiTiler Server (Port 8000)
-    participant YOLO as YOLOv8 Engine
+    participant YOLO as YOLO Engine (OBB/HBB)
     participant Leaflet as Leaflet Webmap (Browser/Folium)
 
-    Note over User,Notebook: Bước 0 & 1: Dựng ảnh trực giao
-    User->>Notebook: Thực thi Cell kiểm tra ODM / Dữ liệu
-    Notebook->>ODM: docker run opendronemap/odm (Images + gcp_list.txt)
-    ODM-->>Notebook: Xuất file odm_orthophoto.tif (GeoTIFF)
+    Note over User,Pipeline: Bước 0 & 1: Dựng ảnh trực giao
+    User->>Pipeline: Thực thi CLI / Cell kiểm tra ODM & Dữ liệu
+    Pipeline->>ODM: docker run opendronemap/odm (Images + gcp_list.txt)
+    ODM-->>Pipeline: Xuất file odm_orthophoto.tif (GeoTIFF)
 
-    Note over User,Notebook: Bước 2: Chuẩn hóa COG
-    Notebook->>Notebook: Đọc GeoTransform, CRS bằng rasterio
-    Notebook->>ODM: gdal_translate -of COG (Tạo tile nội bộ & Overview)
-    ODM-->>Notebook: Xuất odm_orthophoto_cog.tif
+    Note over User,Pipeline: Bước 2: Chuẩn hóa COG
+    Pipeline->>Pipeline: Đọc GeoTransform, CRS bằng rasterio
+    Pipeline->>Pipeline: rio-cogeo / gdal_translate (tạo tile nội bộ & Overview)
+    Pipeline-->>Pipeline: Xuất odm_orthophoto_cog.tif
 
     Note over User,TiTiler: Bước 3: Phục vụ Tile động
-    Notebook->>TiTiler: Khởi chạy uvicorn trong Background Daemon Thread
-    Notebook->>TiTiler: GET /cog/tilejson.json?url=...
-    TiTiler-->>Notebook: Trả về Metadata, Bounds, Tile URL Template
+    Pipeline->>TiTiler: Khởi chạy uvicorn trong Background Daemon Thread
+    Pipeline->>TiTiler: GET /cog/WebMercatorQuad/tilejson.json?url=...
+    TiTiler-->>Pipeline: Trả về Metadata, Bounds, Tile URL Template
 
-    Note over User,YOLO: Bước 4: Nhận diện & Đổi tọa độ
-    Notebook->>YOLO: Tải mô hình YOLOv8n
-    loop Mỗi cửa sổ Sliding Window (640x640)
-        Notebook->>Notebook: Cắt tile từ COG (Overlap 22%)
-        Notebook->>YOLO: predict(tile_img)
-        YOLO-->>Notebook: Trả về Pixel Boxes [bx1, by1, bx2, by2]
-        Notebook->>Notebook: Affine Transform: Pixel -> UTM -> WGS84
+    Note over User,YOLO: Bước 4: Nhận diện OBB/HBB & Đổi tọa độ
+    Pipeline->>YOLO: Tải mô hình mặc định dronevehicle_yolo11x_obb.pt
+    loop Mỗi cửa sổ Sliding Window (1024x1024, stride 800, overlap ~22%)
+        Pipeline->>Pipeline: Cắt tile từ COG (imgsz=640)
+        Pipeline->>YOLO: predict(tile_img, conf=0.25, iou=0.45)
+        YOLO-->>Pipeline: Trả về đa giác OBB 4 góc hoặc HBB cục bộ
     end
-    Notebook->>Notebook: Ghi file detections.geojson
+    Pipeline->>Pipeline: Rotated Polygon NMS (Shapely) + compute_orientation_deg (angle_deg)
+    Pipeline->>Pipeline: Affine Transform 4 góc: Pixel -> UTM -> WGS84
+    Pipeline->>Pipeline: Ghi file detections.geojson (is_obb, angle_deg, obb_corners_pixel)
 
     Note over User,Leaflet: Bước 5: Chiếu Webmap đa tầng
-    Notebook->>Leaflet: Khởi tạo Map(center_lat, center_lon)
+    Pipeline->>Leaflet: Khởi tạo Map(center_lat, center_lon)
     Leaflet->>Leaflet: Tải Base Layer: OpenStreetMap
     Leaflet->>TiTiler: Yêu cầu Tile ảnh theo mức zoom: /{z}/{x}/{y}.png
     TiTiler-->>Leaflet: Trả về ảnh phân mảnh 256x256 (từ COG)
-    Leaflet->>Notebook: Nạp detections.geojson (Hiển thị Bounding Box đỏ)
+    Leaflet->>Pipeline: Nạp detections.geojson (Đa giác OBB xoay & popup angle_deg)
     Leaflet-->>User: Bản đồ tương tác hoàn chỉnh (Zoom/Pan/Popup)
 ```
 
@@ -133,9 +134,9 @@ Khác với GeoTIFF truyền thống yêu cầu tải toàn bộ file về máy,
 
 ```mermaid
 flowchart LR
-    InGeoTIFF["GeoTIFF thường<br>(odm_orthophoto.tif)"] --> DockerGDAL["Docker ODM Container<br>(gdal_translate -of COG -co COMPRESS=DEFLATE)"]
-    DockerGDAL --> Tile256["Cắt khối ô (Tiling Block: 256x256)"]
-    DockerGDAL --> Overviews["Tạo tháp ảnh đa tỷ lệ (Decimation: 2, 4, 8, 16...)"]
+    InGeoTIFF["GeoTIFF thường<br>(odm_orthophoto.tif)"] --> Converter["Bộ chuyển đổi 3 tầng:<br>1. rio-cogeo (ưu tiên)<br>2. gdal_translate cục bộ<br>3. Docker ODM (gdal_translate)"]
+    Converter --> Tile256["Cắt khối ô (Tiling Block: 256x256 / 512x512)"]
+    Converter --> Overviews["Tạo tháp ảnh đa tỷ lệ (Decimation: 2, 4, 8, 16...)"]
     Tile256 --> OutCOG[("odm_orthophoto_cog.tif")]
     Overviews --> OutCOG
     OutCOG --> Check["Rasterio kiểm tra:<br>- cog.block_shapes<br>- cog.overviews"]
@@ -149,22 +150,25 @@ Do ảnh viễn thám có kích thước khổng lồ (hàng chục nghìn pixel
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Notebook as Jupyter Notebook
+    actor Caller as Pipeline / Notebook
     participant Raster as Rasterio (COG)
-    participant YOLO as YOLOv8 Engine
-    participant Affine as Ma trận Affine Transform
+    participant YOLO as YOLO Engine (OBB/HBB)
+    participant NMS as Rotated NMS (Shapely)
+    participant Affine as Affine Transform & Bearing
     participant Pyproj as Pyproj Transformer (EPSG:4326)
     participant GeoJSON as detections.geojson
 
-    Notebook->>Raster: Quét cửa sổ Window(x_offset, y_offset, 640, 640)
-    Raster-->>Notebook: Trả về ma trận ảnh tile_rgb (bước trượt step=500, chồng lấn ~22%)
-    Notebook->>YOLO: Dự đoán vật thể (conf >= 0.20)
-    YOLO-->>Notebook: Trả về BBox cục bộ: [bx1, by1, bx2, by2]
-    Notebook->>Affine: Tọa độ toàn cục = [x_offset + bx, y_offset + by] * Transform
-    Affine-->>Notebook: Tọa độ phẳng thực tế (Projected CRS, ví dụ: UTM Zone)
-    Notebook->>Pyproj: Transform(X_proj, Y_proj)
-    Pyproj-->>Notebook: Tọa độ địa lý chuẩn [Longitude, Latitude]
-    Notebook->>GeoJSON: Đóng gói Feature (Polygon BBox + Class + Confidence)
+    Caller->>Raster: Quét cửa sổ Window(x_offset, y_offset, 1024, 1024)
+    Raster-->>Caller: Ma trận ảnh tile_rgb (step=800, chồng lấn ~21.9%)
+    Caller->>YOLO: Dự đoán vật thể (imgsz=640, conf >= 0.25, iou=0.45)
+    YOLO-->>Caller: Trả về 4 góc OBB xoay (xyxyxyxy) hoặc HBB cục bộ
+    Caller->>NMS: Khử trùng lặp toàn cục (AABB guard + Shapely polygon IoU)
+    NMS-->>Caller: Danh sách DetectionCandidate duy nhất (giữ xe đỗ chéo song song)
+    Caller->>Affine: Chiếu 4 góc toàn cục [x_offset+px, y_offset+py] & tính angle_deg [0°, 180°)
+    Affine-->>Caller: Tọa độ phẳng thực tế (Projected CRS, ví dụ: UTM Zone)
+    Caller->>Pyproj: Transform(X_proj, Y_proj)
+    Pyproj-->>Caller: Tọa độ địa lý chuẩn [Longitude, Latitude]
+    Caller->>GeoJSON: Đóng gói Feature (Polygon + is_obb, angle_deg, obb_corners_pixel)
 ```
 
 ---
@@ -175,7 +179,7 @@ Bản đồ tương tác được xây dựng theo kiến trúc xếp chồng 3 
 ```text
 ┌────────────────────────────────────────────────────────────────────────┐
 │ [Lớp 3 - Vector Top Layer]                                             │
-│ Bounding Boxes màu đỏ (#ff1744) kèm Tooltip & Popup thông số           │
+│ Đa giác OBB xoay / HBB màu đỏ kèm Tooltip & Popup góc hướng (angle_deg)│
 │ Nguồn: detections.geojson (Tọa độ WGS84 EPSG:4326)                     │
 ├────────────────────────────────────────────────────────────────────────┤
 │ [Lớp 2 - Raster Overlay Layer]                                         │
@@ -195,9 +199,11 @@ Bản đồ tương tác được xây dựng theo kiến trúc xếp chồng 3 
 ### Bước 0: Chuẩn bị môi trường & Thư viện (Cell 1 – 2)
 * **Mục đích:** Thiết lập các thư viện cốt lõi cho cả 3 phân nhánh: GIS, Web Service và AI.
 * **Các thư viện chính:**
-  * `rasterio` & `pyproj`: Đọc thông tin ma trận Affine, hệ quy chiếu địa lý (CRS) và chuyển đổi hệ tọa độ không gian.
-  * `titiler.core`, `titiler.application`, `uvicorn`: Cung cấp dịch vụ Tile Server động chuẩn OGC/Slippy Map.
-  * `ultralytics`: Mô hình thị giác máy tính YOLOv8.
+  * `rasterio`, `pyproj` & `shapely`: Đọc ma trận Affine, hệ quy chiếu địa lý (CRS), chuyển đổi hệ tọa độ không gian và tính IoU đa giác cho Rotated NMS.
+  * `rio-cogeo`: Chuyển đổi GeoTIFF sang chuẩn Cloud Optimized GeoTIFF (COG) trực tiếp trong Python.
+  * `titiler.core`, `titiler.application`, `fastapi` & `uvicorn`: Cung cấp dịch vụ Tile Server động chuẩn OGC/Slippy Map.
+  * `ultralytics`: Mô hình thị giác máy tính YOLO11-OBB / HBB (hỗ trợ cả các trọng số YOLOv8/YOLO26 tương thích).
+  * `click`: Xây dựng giao diện dòng lệnh CLI (`main.py` / `src/cli.py`).
   * `folium`: Cầu nối hiển thị bản đồ Leaflet JS trực tiếp trong cell output của Jupyter Notebook.
 
 ---
@@ -220,7 +226,7 @@ Bản đồ tương tác được xây dựng theo kiến trúc xếp chồng 3 
   * Trích xuất **Bounding Box**: Tọa độ góc giới hạn khu vực bay chụp, đổi sang WGS84 kinh/vĩ độ (`EPSG:4326`).
 * **Tối ưu hóa sang Cloud Optimized GeoTIFF (COG):**
   * Bản chất GeoTIFF thông thường lưu trữ theo dòng kẻ liên tục (Scanline). Muốn xem một góc nhỏ phải giải nén toàn bộ ảnh.
-  * Lệnh chuyển đổi:
+  * Module [`src/cog/converter.py`](../src/cog/converter.py) ưu tiên chuyển đổi qua **`rio-cogeo`** (không phụ thuộc Docker), sau đó tự động dự phòng bằng **`gdal_translate` cục bộ** hoặc **Docker ODM**:
     ```bash
     gdal_translate odm_orthophoto.tif odm_orthophoto_cog.tif -of COG -co COMPRESS=DEFLATE
     ```
@@ -232,7 +238,8 @@ Bản đồ tương tác được xây dựng theo kiến trúc xếp chồng 3 
 ### Bước 3: Khởi tạo Dynamic Tile Server với TiTiler (Cell 9 – 11)
 * **Kiến trúc Server:**
   * TiTiler được viết trên nền FastAPI và Rio-tiler.
-  * Trong Notebook, server được khởi chạy trong một **Background Daemon Thread** (`threading.Thread`) gắn với tiến trình `uvicorn` trên cổng `8000`, giúp server chạy ngầm liên tục mà không làm đóng băng (block) việc thực thi các cell tiếp theo.
+  * Trong Notebook hoặc pipeline, server được khởi chạy trong một **Background Daemon Thread** (`threading.Thread`) gắn với tiến trình `uvicorn` trên cổng `8000`, giúp server chạy ngầm liên tục mà không làm đóng băng (block) việc thực thi các bước tiếp theo.
+  * **Lưu ý khi chạy qua CLI `run-all`:** Vì daemon thread tự kết thúc khi lệnh CLI hoàn tất, để trình duyệt tải được lớp ảnh trực giao trong `webmap.html`, hãy chạy riêng lệnh `python main.py serve --port 8000` ở một terminal khác.
 * **Cơ chế phục vụ Tile động (Dynamic Tiling):**
   * Khi client (Leaflet) yêu cầu một ô bản đồ tại tọa độ `{z}/{x}/{y}`, TiTiler tự động tính toán vùng không gian tương ứng, mở file COG qua HTTP/File range request, render thành ảnh PNG kích thước $256 \times 256$ và trả về ngay tức thì.
   * **Ưu điểm vượt trội:** Tiết kiệm 100% dung lượng ổ cứng so với phương pháp cắt gạch tĩnh cổ điển (`gdal2tiles.py` phải sinh hàng vạn file con ra ổ đĩa).
@@ -242,14 +249,17 @@ Bản đồ tương tác được xây dựng theo kiến trúc xếp chồng 3 
 ### Bước 4: Nhận diện đối tượng (YOLO) & Chuyển đổi tọa độ sang GeoJSON (Cell 12 – 14)
 * **Thách thức:** Ảnh trực giao UAV có kích thước khổng lồ (hàng nghìn đến hàng vạn pixel). Nếu đưa thẳng vào YOLO, ảnh sẽ bị thu nhỏ về $640 \times 640$, làm các đối tượng nhỏ (người, ô tô, mái tôn, thuyền bè) bị biến mất.
 * **Kỹ thuật Sliding Window (Cửa sổ trượt):**
-  * Kích thước cửa sổ: $640 \times 640$ pixels.
-  * Bước trượt (Step/Stride): $500$ pixels $\rightarrow$ Độ chồng lấn (Overlap) đạt **22%**, đảm bảo các đối tượng nằm ở ranh giới giữa 2 ô cắt không bị cắt đứt.
-* **Thuật toán chuyển đổi không gian (Pixel ➔ Map Coordinates):**
-  1. Với mỗi box $[bx_1, by_1, bx_2, by_2]$ trong tile cục bộ, cộng bù offset để có tọa độ pixel toàn cục trên ảnh lớn $[gx, gy]$.
+  * Cấu hình mặc định: `window_size = 1024`, `stride = 800` → Độ chồng lấn (Overlap) **~21.9%**, `imgsz = 640`, `conf = 0.25`, `iou = 0.45` với trọng số mặc định `weights/dronevehicle_yolo11x_obb.pt`.
+  * Hỗ trợ đồng thời cả mô hình **OBB (Oriented Bounding Box)** và **HBB (Horizontal Bounding Box)** như VisDrone YOLO26s, Argus YOLO11l hay YOLOv8 (có thể lọc lớp đối tượng qua `--classes`).
+* **Rotated Polygon NMS (`nms_rotated_detections`):**
+  * Kết hợp **AABB overlap guard** nhanh trước khi tính IoU đa giác chính xác bằng **Shapely** (`_polygon_iou`). Nhờ đó, các xe đỗ sát nhau theo phương chéo/song song (hộp bao ngang bị chồng lấn nhưng đa giác xoay không giao nhau) vẫn được bảo toàn thay vì bị loại nhầm.
+* **Thuật toán chuyển đổi không gian (Pixel ➔ Map Coordinates) & Hướng trục OBB:**
+  1. Với mỗi đa giác 4 góc cục bộ (hoặc HBB), cộng bù offset cửa sổ `[x_offset, y_offset]` để có tọa độ pixel toàn cục `[px, py]`.
   2. Nhân với ma trận **Affine Transform** của GeoTIFF để quy đổi ra tọa độ phẳng UTM mét:
-     $$\begin{pmatrix} X_{proj} \\ Y_{proj} \end{pmatrix} = \begin{pmatrix} GT_0 & GT_1 & GT_2 \\ GT_3 & GT_4 & GT_5 \end{pmatrix} \begin{pmatrix} gx \\ gy \\ 1 \end{pmatrix}$$
-  3. Dùng `pyproj.Transformer` chiếu từ hệ tọa độ UTM sang hệ tọa độ địa lý quốc tế **WGS84 EPSG:4326** $(Lon, Lat)$.
-  4. Đóng gói thành định dạng chuẩn **GeoJSON** (`Polygon` đại diện cho 4 góc bounding box trên mặt đất) và lưu ra file [`detections.geojson`](file:///mnt/external_ssd/XuLyAnh/detections.geojson).
+     $$\begin{pmatrix} X_{proj} \\ Y_{proj} \end{pmatrix} = \begin{pmatrix} GT_0 & GT_1 & GT_2 \\ GT_3 & GT_4 & GT_5 \end{pmatrix} \begin{pmatrix} px \\ py \\ 1 \end{pmatrix}$$
+  3. Tính góc hướng trục dọc (`compute_orientation_deg`) từ cạnh dài nhất của đa giác OBB trong hệ tọa độ chiếu phẳng, quy về góc phương vị `angle_deg ∈ [0°, 180°)` tính theo chiều kim đồng hồ từ hướng Bắc địa lý.
+  4. Dùng `pyproj.Transformer` chiếu từ hệ tọa độ UTM sang **WGS84 EPSG:4326** $(Lon, Lat)$.
+  5. Đóng gói thành định dạng chuẩn **GeoJSON** (`Polygon` kèm `is_obb`, `angle_deg`, `obb_corners_pixel`) và lưu ra file (mẫu tại [`sample_outputs/detections.geojson`](../sample_outputs/detections.geojson)).
 
 ---
 
@@ -258,11 +268,11 @@ Hệ thống kết hợp đồng thời 3 lớp bản đồ theo thứ tự từ
 1. **Lớp nền (Base Layer):** Bản đồ OpenStreetMap (OSM) toàn cầu.
 2. **Lớp Raster (Overlay Layer):** Lớp ảnh trực giao UAV độ nét cao từ TiTiler thông qua URL:
    `http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=...`
-3. **Lớp Vector (Overlay Layer):** Các Bounding Boxes màu đỏ từ file `detections.geojson`. Khi người dùng nhấp chuột vào hộp, popup sẽ hiển thị: Tên đối tượng, Độ tin cậy (%), Vĩ độ (Lat) và Kinh độ (Lon).
+3. **Lớp Vector (Overlay Layer):** Các đa giác OBB xoay / HBB màu đỏ từ file `detections.geojson`. Khi người dùng nhấp chuột vào đối tượng, popup sẽ hiển thị: Tên đối tượng, Mã ID, Độ tin cậy (%), **Hướng trục (OBB): `{angle_deg}°`** (nếu có), Vĩ độ (Lat) và Kinh độ (Lon).
 
-Notebook cung cấp **2 phương thức hiển thị**:
-* **Cách 5.1 (Folium):** Trực quan hóa bản đồ Python tương tác ngay trong cell output.
-* **Cách 5.2 (Leaflet JS HTML thuần):** Tự động sinh file [`webmap.html`](file:///mnt/external_ssd/XuLyAnh/webmap.html) độc lập (HTML5 + CSS + Leaflet CDN) và nhúng kiểm tra trực tiếp qua `IPython.display.IFrame`. File này có thể triển khai lên bất kỳ Web Server nào (Nginx, Apache, Vercel).
+Hệ thống cung cấp **2 phương thức hiển thị**:
+* **Cách 5.1 (Folium):** Trực quan hóa bản đồ Python tương tác ngay trong cell output (tự động thêm trường `angle_deg` vào popup khi dữ liệu có OBB).
+* **Cách 5.2 (Leaflet JS HTML thuần):** Tự động sinh file [`sample_outputs/webmap.html`](../sample_outputs/webmap.html) độc lập (HTML5 + CSS + Leaflet CDN) hiển thị đầy đủ đa giác OBB và hướng trục. File này có thể triển khai lên bất kỳ Web Server nào (Nginx, Apache, Vercel).
 
 ---
 
@@ -272,14 +282,14 @@ Notebook cung cấp **2 phương thức hiển thị**:
 | :---: | :--- | :--- | :--- | :--- |
 | **0** | `pip` / Python Runtime | Các gói thư viện | Môi trường sẵn sàng | Local Virtualenv |
 | **1** | OpenDroneMap (ODM CLI) | `images/*.JPG` + `gcp_list.txt` | `odm_orthophoto.tif` | GeoTIFF (Scanline, CRS UTM) |
-| **2** | GDAL / Rasterio | `odm_orthophoto.tif` | `odm_orthophoto_cog.tif` | Cloud Optimized GeoTIFF (Tiled 256, Overviews) |
+| **2** | `rio-cogeo` / GDAL / Rasterio | `odm_orthophoto.tif` | `odm_orthophoto_cog.tif` | Cloud Optimized GeoTIFF (Tiled 256/512, Overviews) |
 | **3** | TiTiler / Uvicorn | `odm_orthophoto_cog.tif` | Dynamic Tile Stream | HTTP XYZ Tiles (`/z/x/y.png`) |
-| **4** | YOLOv8 + Rasterio + Pyproj | Lát cắt $640\times 640$ từ COG | `detections.geojson` | GeoJSON (WGS84 EPSG:4326 Polygon) |
+| **4** | YOLO11-OBB / HBB + Shapely + Rasterio + Pyproj | Lát cắt `1024×1024` (stride `800`, `imgsz 640`) từ COG | `detections.geojson` | GeoJSON (WGS84 Polygon + `is_obb`, `angle_deg`) |
 | **5** | Leaflet JS / Folium | OSM + Tile URL + GeoJSON | Webmap hoàn chỉnh | HTML5 / CSS3 / JavaScript |
 
 ---
 
 ## 6. Kết luận & Điểm nổi bật của Kiến trúc
-1. **Khép kín 100% trong Notebook:** Từ khâu xử lý trắc địa thô, chạy máy chủ tile ngầm, chạy AI inference đến giao diện web hoàn chỉnh mà không cần rời khỏi môi trường Jupyter.
+1. **Linh hoạt cả Modular CLI/API lẫn Notebook:** Vận hành khép kín từ trắc địa thô, Dynamic Tile Server, AI OBB inference đến giao diện WebGIS qua cả `src/` (`python main.py`) và Jupyter Notebook.
 2. **Tiêu chuẩn công nghiệp:** Sử dụng COG + TiTiler là kiến trúc hiện đại nhất hiện nay cho các nền tảng viễn thám vệ tinh/drone cỡ lớn (tương tự kiến trúc của NASA, Sentinel Hub, Planet Labs).
 3. **Giải quyết triệt để bài toán quy mô (Scale):** Kỹ thuật Sliding Window và Dynamic Tiling cho phép xử lý những file ảnh trực giao hàng chục Gigabyte mà không gây tràn RAM hay đứng máy.
