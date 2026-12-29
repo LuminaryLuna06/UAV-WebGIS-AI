@@ -33,16 +33,17 @@ def _parse_classes(classes_str: Optional[str]):
 
 @cli.command("run-all")
 @click.option("--dataset", "-d", default="Aerial234", help="Path to UAV dataset directory.")
-@click.option("--model", "-m", default="weights/visdrone_yolo26s.pt", help="Path or name of YOLO weights.")
+@click.option("--model", "-m", default="weights/dronevehicle_yolo11x_obb.pt", help="Path or name of YOLO weights.")
 @click.option("--port", "-p", default=8000, help="TiTiler server port.")
-@click.option("--window-size", "-w", default=640, help="Sliding window size in pixels.")
-@click.option("--stride", "-s", default=500, help="Sliding window stride in pixels.")
+@click.option("--window-size", "-w", default=1024, help="Sliding window size in pixels.")
+@click.option("--stride", "-s", default=800, help="Sliding window stride in pixels.")
+@click.option("--imgsz", default=640, type=int, help="Inference input size for YOLO.")
 @click.option("--conf", "-c", default=0.25, help="YOLO confidence threshold.")
-@click.option("--classes", default=None, help="Comma-separated class IDs (e.g. '3,4,5,8' for vehicles).")
+@click.option("--classes", default=None, help="Comma-separated class IDs (e.g. '3,4,5' for VisDrone vehicles).")
 @click.option("--output-geojson", default="detections.geojson", help="Path to output GeoJSON file.")
 @click.option("--output-html", default="webmap.html", help="Path to output WebMap HTML file.")
 @click.option("--run-odm", is_flag=True, default=False, help="Automatically run ODM if orthophoto is missing.")
-def run_all_cmd(dataset, model, port, window_size, stride, conf, classes, output_geojson, output_html, run_odm):
+def run_all_cmd(dataset, model, port, window_size, stride, imgsz, conf, classes, output_geojson, output_html, run_odm):
     """Chạy toàn bộ pipeline từ đầu đến cuối (ODM -> COG -> TiTiler -> YOLO -> WebGIS)."""
     cfg = PipelineConfig(
         dataset_dir=dataset,
@@ -50,6 +51,7 @@ def run_all_cmd(dataset, model, port, window_size, stride, conf, classes, output
         titiler_port=port,
         window_size=window_size,
         stride=stride,
+        imgsz=imgsz,
         conf_threshold=conf,
         target_classes=_parse_classes(classes),
         output_geojson=output_geojson,
@@ -104,13 +106,14 @@ def serve_cmd(host, port):
 
 @cli.command("detect")
 @click.argument("raster_path")
-@click.option("--model", "-m", default="weights/visdrone_yolo26s.pt", help="YOLO model path.")
+@click.option("--model", "-m", default="weights/dronevehicle_yolo11x_obb.pt", help="YOLO model path.")
 @click.option("--output", "-o", default="detections.geojson", help="Output GeoJSON path.")
-@click.option("--window-size", "-w", default=640, help="Sliding window size.")
-@click.option("--stride", "-s", default=500, help="Sliding window stride.")
+@click.option("--window-size", "-w", default=1024, help="Sliding window size.")
+@click.option("--stride", "-s", default=800, help="Sliding window stride.")
+@click.option("--imgsz", default=640, type=int, help="Inference input size for YOLO.")
 @click.option("--conf", "-c", default=0.25, help="Confidence threshold.")
-@click.option("--classes", default=None, help="Comma-separated class IDs (e.g. '3,4,5,8' for vehicles).")
-def detect_cmd(raster_path, model, output, window_size, stride, conf, classes):
+@click.option("--classes", default=None, help="Comma-separated class IDs (e.g. '3,4,5' for VisDrone vehicles).")
+def detect_cmd(raster_path, model, output, window_size, stride, imgsz, conf, classes):
     """Nhận diện đối tượng trên GeoTIFF bằng YOLO sliding window và xuất GeoJSON."""
     detector = YOLOSlidingDetector(model_path=model, conf_thresh=conf)
     features, summary = detector.detect(
@@ -119,6 +122,7 @@ def detect_cmd(raster_path, model, output, window_size, stride, conf, classes):
         stride=stride,
         target_classes=_parse_classes(classes),
         output_geojson=output,
+        imgsz=imgsz,
     )
     click.echo(f"🎯 Đã phát hiện {len(features)} đối tượng. Lưu tại: {output}")
 

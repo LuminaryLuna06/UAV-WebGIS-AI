@@ -31,12 +31,13 @@ class PipelineConfig:
     titiler_log_level: str = "warning"
 
     # YOLO AI Detection Settings
-    model_path: str = "weights/visdrone_yolo26s.pt"
-    window_size: int = 640
-    stride: int = 500
+    model_path: str = "weights/dronevehicle_yolo11x_obb.pt"
+    window_size: int = 1024
+    stride: int = 800
+    imgsz: Optional[int] = 640
     conf_threshold: float = 0.25
     iou_threshold: float = 0.45
-    # VisDrone vehicle IDs: [3, 4, 5, 8] (car, van, truck, bus), or add 9 (motor)
+    # Optional class filter (e.g. [3, 4, 5] for VisDrone car/van/truck; None for all classes)
     target_classes: Optional[List[int]] = None
 
     # COG Settings

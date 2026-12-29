@@ -81,6 +81,18 @@ def create_folium_map(
         features_data = geojson_data
 
     if features_data and features_data.get("features"):
+        has_angle = any(
+            "angle_deg" in (ft.get("properties") or {})
+            for ft in features_data["features"]
+        )
+        popup_fields = ["id", "class", "confidence"]
+        popup_aliases = ["Mã ID:", "Phân loại:", "Độ tin cậy (%):"]
+        if has_angle:
+            popup_fields.append("angle_deg")
+            popup_aliases.append("Hướng trục (°):")
+        popup_fields.extend(["center_lon", "center_lat"])
+        popup_aliases.extend(["Kinh độ:", "Vĩ độ:"])
+
         folium.GeoJson(
             features_data,
             name=f"YOLO Detections ({len(features_data['features'])} vật thể)",
@@ -95,8 +107,8 @@ def create_folium_map(
                 aliases=["ID:", "Đối tượng:", "Độ tin cậy (%):"],
             ),
             popup=folium.GeoJsonPopup(
-                fields=["id", "class", "confidence", "center_lon", "center_lat"],
-                aliases=["Mã ID:", "Phân loại:", "Độ tin cậy (%):", "Kinh độ:", "Vĩ độ:"],
+                fields=popup_fields,
+                aliases=popup_aliases,
             ),
         ).add_to(m)
 

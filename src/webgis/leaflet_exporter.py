@@ -119,11 +119,15 @@ def export_leaflet_html(
             }},
             onEachFeature: function(feature, layer) {{
                 const p = feature.properties;
+                const angleRow = (p.angle_deg !== undefined && p.angle_deg !== null)
+                    ? `<b>Hướng trục (OBB):</b> ${{p.angle_deg}}°<br>`
+                    : '';
                 layer.bindPopup(`
                     <div class="popup-card">
                         <b class="title">Đối tượng: ${{p.class}}</b><br>
                         <b>Mã ID:</b> #${{p.id}}<br>
                         <b>Độ tin cậy:</b> ${{p.confidence}}%<br>
+                        ${{angleRow}}
                         <b>Tọa độ tâm:</b> ${{p.center_lat}}°, ${{p.center_lon}}°
                     </div>
                 `);

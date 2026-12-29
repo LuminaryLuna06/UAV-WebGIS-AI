@@ -117,6 +117,7 @@ class UAVPipeline:
             stride=self.config.stride,
             target_classes=self.config.target_classes,
             output_geojson=out_geojson,
+            imgsz=self.config.imgsz,
         )
 
         print(f"🎯 Hoàn thành phát hiện {len(features)} đối tượng không gian.")
